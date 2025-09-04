@@ -14,7 +14,7 @@ const AllUser = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const res = await axiosSecure.get("http://localhost:5000/users");
+      const res = await axiosSecure.get("/users");
       setUsers(res.data);
     } catch (err) {
       console.error(err);
@@ -36,7 +36,7 @@ const AllUser = () => {
     }
 
     try {
-      await axiosSecure.patch(`http://localhost:5000/users/role/${email}`, { role: newRole });
+      await axiosSecure.patch(`/users/role/${email}`, { role: newRole });
       setUsers((prev) =>
         prev.map((u) => (u.email === email ? { ...u, role: newRole } : u))
       );
@@ -57,7 +57,7 @@ const AllUser = () => {
     if (!window.confirm("Are you sure you want to delete this user?")) return;
 
     try {
-      await axiosSecure.delete(`http://localhost:5000/users/${email}`);
+      await axiosSecure.delete(`/users/${email}`);
       setUsers((prev) => prev.filter((u) => u.email !== email));
       toast.success("User deleted successfully");
     } catch (err) {

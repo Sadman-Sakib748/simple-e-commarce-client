@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import axios from "axios";
+import useAxiosSecure from "../../../hooks/useAxiousSecure";
 
 const CreateProduct = () => {
+  const axiosSecure = useAxiosSecure();
   const [formData, setFormData] = useState({
     name: "",
     slug: "",
@@ -35,7 +37,7 @@ const CreateProduct = () => {
     };
 
     try {
-      await axios.post("http://localhost:5000/product", productData);
+      await axiosSecure.post("/product", productData);
       alert("✅ Product created successfully!");
     } catch (err) {
       alert("❌ Failed to create product: " + err.message);

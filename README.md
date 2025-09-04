@@ -1,12 +1,32 @@
-# React + Vite
+# E-Commerce Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Description
+This is a full-featured **E-Commerce Platform** built with React (Frontend) and Node.js + Express (Backend). Users can browse products, add products to the cart, and place orders. Admins can manage products and orders.
 
-Currently, two official plugins are available:
+**Tech Stack:**
+- Frontend: React + Tailwind CSS + React Query  
+- Backend: Node.js + Express + MongoDB  
+- State Management: React Query (TanStack)  
+- Authentication: JWT / Firebase  
+- Animations: Framer Motion, GSAP  
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+**Live Demo:** [https://e-commerce-platform-98600.web.app/](https://e-commerce-platform-98600.web.app/)
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Features
+- Browse products with categories and filters  
+- Add / Edit / Delete products (Admin)  
+- Cart management  
+- User authentication & authorization  
+- Responsive design  
+- Smooth animations and charts  
+
+---
+
+## Installation
+
+### 1. Clone Repository
+```bash
+git clone <your-repo-url>
+cd e-commerce-platform

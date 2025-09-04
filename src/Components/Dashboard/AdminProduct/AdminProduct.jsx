@@ -15,7 +15,7 @@ const AdminProduct = () => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const res = await axiosSecure.get("http://localhost:5000/store");
+        const res = await axiosSecure.get("/store");
         setProducts(res.data);
       } catch (err) {
         console.error("Error fetching products:", err);
@@ -33,7 +33,7 @@ const AdminProduct = () => {
     if (!window.confirm("Are you sure you want to delete this product?")) return;
 
     try {
-      await axiosSecure.delete(`http://localhost:5000/store/${id}`);
+      await axiosSecure.delete(`/store/${id}`);
       setProducts((prev) => prev.filter((p) => p._id !== id));
       toast.success("Product deleted successfully!");
     } catch (err) {

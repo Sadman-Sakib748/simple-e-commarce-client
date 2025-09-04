@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router";
+import { useNavigate } from "react-router";
 import { FaGoogle } from "react-icons/fa";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
@@ -8,14 +8,13 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import useAuth from "../../../hooks/useAuth";
 
-// ✅ Zod schema
+// Zod schema
 const registerSchema = z
     .object({
         name: z.string().min(2, "Name is required"),
         email: z.string().email("Invalid email"),
         password: z.string().min(6, "Password must be at least 6 characters"),
         confirmPassword: z.string().min(6, "Confirm password is required"),
-        photo: z.any().optional(),
     })
     .refine((data) => data.password === data.confirmPassword, {
         message: "Passwords do not match",
@@ -24,87 +23,69 @@ const registerSchema = z
 
 const Register = () => {
     const [isLoading, setIsLoading] = useState(false);
-
-    const { createUser, updateUserProfile, googleSignIn } = useAuth();
+    const { createUser, googleSignIn } = useAuth();
     const navigate = useNavigate();
-    const location = useLocation();
-    const from = location.state?.from?.pathname || "/";
 
-    // ✅ React Hook Form with Zod
     const {
-        register,
+        register: formRegister,
         handleSubmit,
         formState: { errors },
     } = useForm({
         resolver: zodResolver(registerSchema),
     });
 
-    // ✅ Form Submit
     const onSubmit = async (data) => {
         setIsLoading(true);
         try {
-            await createUser(data.email, data.password); // Firebase
+            // Firebase registration
+            const userCredential = await createUser(data.email, data.password);
+            const firebaseUser = userCredential.user;
 
-            const photoURL = ""; // skip for now
-
+            // Prepare JSON for backend (no FormData)
             const newUser = {
                 name: data.name,
                 email: data.email,
                 password: data.password,
-                photoURL,
                 role: "user",
             };
 
-            console.log("Submitting user to backend:", newUser);
+            await axios.post(
+                "https://e-commerce-platform-server-brown.vercel.app/users",
+                newUser,
+                { headers: { "Content-Type": "application/json" } }
+            );
 
-            const res = await axios.post("http://localhost:5000/users", newUser, {
-                headers: { "Content-Type": "application/json" },
-            });
-
-            console.log("Backend response:", res.data);
-
-            if (res.data._id) {
-                toast.success("Account created successfully!");
-                navigate(from, { replace: true });
-            } else {
-                toast.error("Failed to save user in database");
-            }
+            toast.success("Account created successfully!");
+            navigate("/"); // registration successful
         } catch (err) {
-            console.error(err);
+            console.error("Registration error:", err);
             toast.error(err.response?.data?.error || "Registration failed");
         } finally {
             setIsLoading(false);
         }
     };
 
-
-    // ✅ Google SignIn
+    // Google Sign-In
     const handleGoogleSignIn = async () => {
+        setIsLoading(true);
         try {
-            setIsLoading(true);
-
-            // 1️⃣ Google Sign-In via Firebase
             const userCredential = await googleSignIn();
             const firebaseUser = userCredential.user;
 
-            // 2️⃣ Prepare user data for backend
             const newUser = {
                 name: firebaseUser.displayName || "No Name",
                 email: firebaseUser.email,
-                password: null, // Google login, so no password
-                photoURL: firebaseUser.photoURL || "",
                 role: "user",
             };
 
-            console.log("Sending Google user to backend:", newUser);
-
-            // 3️⃣ POST to backend
-            await axios.post("http://localhost:5000/users", newUser, {
-                headers: { "Content-Type": "application/json" },
-            });
+            await axios.post(
+                "https://e-commerce-platform-server-brown.vercel.app/users",
+                newUser,
+                { headers: { "Content-Type": "application/json" } }
+            );
 
             toast.success("Signed in with Google!");
-            navigate(from, { replace: true });
+            navigate("/");
         } catch (err) {
             console.error("Google Sign-In error:", err);
             toast.error(err.response?.data?.error || "Google Sign In failed");
@@ -115,13 +96,11 @@ const Register = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-50 to-white px-4">
-            <Toaster position="top-center" reverseOrder={false} />
+            <Toaster position="top-center" />
             <div className="w-full max-w-md bg-white shadow-xl rounded-xl p-8 space-y-6">
                 <div className="text-center">
                     <h2 className="text-3xl font-bold text-gray-800">Create Account</h2>
-                    <p className="text-gray-500 mt-2">
-                        Join us and start your shopping journey
-                    </p>
+                    <p className="text-gray-500 mt-2">Join us and start your shopping journey</p>
                 </div>
 
                 <button
@@ -134,80 +113,49 @@ const Register = () => {
 
                 <div className="text-center text-gray-400 my-2">or</div>
 
-                {/* ✅ Form */}
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            Full Name
-                        </label>
+                        <label className="block text-sm font-medium text-gray-700">Full Name</label>
                         <input
                             type="text"
-                            {...register("name")}
+                            {...formRegister("name")}
                             placeholder="Enter your full name"
                             className="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                         />
-                        {errors.name && (
-                            <p className="text-red-500 text-sm">{errors.name.message}</p>
-                        )}
+                        {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            Email
-                        </label>
+                        <label className="block text-sm font-medium text-gray-700">Email</label>
                         <input
                             type="email"
-                            {...register("email")}
+                            {...formRegister("email")}
                             placeholder="Enter your email"
                             className="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                         />
-                        {errors.email && (
-                            <p className="text-red-500 text-sm">{errors.email.message}</p>
-                        )}
+                        {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            Password
-                        </label>
+                        <label className="block text-sm font-medium text-gray-700">Password</label>
                         <input
                             type="password"
-                            {...register("password")}
+                            {...formRegister("password")}
                             placeholder="Create a password"
                             className="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                         />
-                        {errors.password && (
-                            <p className="text-red-500 text-sm">{errors.password.message}</p>
-                        )}
+                        {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            Confirm Password
-                        </label>
+                        <label className="block text-sm font-medium text-gray-700">Confirm Password</label>
                         <input
                             type="password"
-                            {...register("confirmPassword")}
+                            {...formRegister("confirmPassword")}
                             placeholder="Confirm your password"
                             className="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                         />
-                        {errors.confirmPassword && (
-                            <p className="text-red-500 text-sm">
-                                {errors.confirmPassword.message}
-                            </p>
-                        )}
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">
-                            Profile Image
-                        </label>
-                        <input
-                            type="file"
-                            accept="image/*"
-                            {...register("photo")}
-                            className="mt-1 w-full text-sm text-gray-600"
-                        />
+                        {errors.confirmPassword && <p className="text-red-500 text-sm">{errors.confirmPassword.message}</p>}
                     </div>
 
                     <button

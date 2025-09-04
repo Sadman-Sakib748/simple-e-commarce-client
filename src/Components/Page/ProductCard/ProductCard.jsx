@@ -34,11 +34,17 @@ const ProductCard = ({ product }) => {
       // Debug log
       console.log("Posting product:", payload);
 
-      await axios.post("http://localhost:5000/store", payload, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      await axios.post(
+        "https://e-commerce-platform-server-brown.vercel.app/store",
+        payload,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          withCredentials: true, 
+        }
+      );
+
 
       toast.success(`Added "${p.name}" to store!`);
     } catch (err) {

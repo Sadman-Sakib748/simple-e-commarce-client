@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import ProductCard from "../ProductCard";
+import useAxiosSecure from "../../../../hooks/useAxiousSecure";
 
 const ProductGrid = ({ filters }) => {
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const axiosSecure = useAxiosSecure();
 
   // Fetch products from API
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/product"); // সব প্রোডাক্ট আনবে
+        const res = await axiosSecure.get("/product");
         setAllProducts(res.data);
       } catch (err) {
         console.error("Failed to fetch products:", err);

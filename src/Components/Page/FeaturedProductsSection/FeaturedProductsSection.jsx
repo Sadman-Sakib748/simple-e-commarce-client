@@ -2,16 +2,18 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { FaShoppingCart, FaArrowRight, FaStar } from "react-icons/fa";
 import axios from "axios";
+import useAxiosSecure from "../../../hooks/useAxiousSecure";
 
 const FeaturedProductsSection = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const axioseSecure = useAxiosSecure();
 
   // Fetch products
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/product"); 
+        const res = await axioseSecure.get("/product"); 
         setFeaturedProducts(res.data.slice(0, 4));
       } catch (err) {
         console.error("Failed to fetch products:", err);

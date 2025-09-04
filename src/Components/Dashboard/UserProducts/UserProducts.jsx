@@ -22,7 +22,7 @@ const UserProducts = () => {
       try {
         setLoading(true);
         const res = await axiosSecure.get(
-          `http://localhost:5000/store/${user.email}` // backticks
+          `/store/${user.email}` // backticks
         );
         setProducts(res.data);
         console.log(res.data);
@@ -40,7 +40,7 @@ const UserProducts = () => {
   // Delete a product
   const handleDelete = async (id) => {
     try {
-      await axiosSecure.delete(`http://localhost:5000/store/${id}`); // backticks
+      await axiosSecure.delete(`/store/${id}`); // backticks
       setProducts((prev) => prev.filter((p) => p._id !== id));
       toast.success("Product deleted successfully!");
     } catch (err) {

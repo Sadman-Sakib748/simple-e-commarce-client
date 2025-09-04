@@ -32,7 +32,7 @@ const AddProduct = () => {
     };
 
     try {
-      const res = await axios.post('http://localhost:5000/product', newProduct);
+      const res = await axios.post('https://e-commerce-platform-server-1tu9lwu5f.vercel.app', newProduct);
       if (res.status === 201) {
         setSuccess('Product added successfully!');
         // reset form
